@@ -975,9 +975,7 @@ export default function Buses({
         <h1>Gestión de buses</h1>
 
         <p>
-          RF8 · Registro, consulta, edición,
-          tipos de servicio y distribución
-          de asientos
+          Flota, tipo de servicio y distribución de asientos
         </p>
       </div>
 
@@ -987,7 +985,7 @@ export default function Buses({
         <div className="section-heading">
           <div>
             <h2>
-              Registros · Gestión de buses
+              Buses registrados
             </h2>
 
             <p>

@@ -546,8 +546,7 @@ export default function Pasajeros({
       <div className="heading">
         <h1>Gestión de pasajeros</h1>
         <p>
-          RF15 · Registro, consulta, edición
-          y control de pasajeros
+          Datos de las personas que viajan
         </p>
       </div>
 
@@ -555,7 +554,7 @@ export default function Pasajeros({
         <div className="section-heading">
           <div>
             <h2>
-              Registros · Gestión de pasajeros
+              Pasajeros registrados
             </h2>
 
             <p>

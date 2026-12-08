@@ -1574,9 +1574,7 @@ export default function AsientosPublicos() {
                   </div>
                   <p className="siget-plano-nota">
                     <Info size={15} />
-                    Distribución visual referencial.
-                    Numeración, piso y ocupación
-                    consultados desde SQL Server.
+                    Distribución referencial del bus. La ocupación se actualiza al momento.
                   </p>
                 </section>
                 {/* RESUMEN LATERAL */}
@@ -2224,9 +2222,7 @@ export default function AsientosPublicos() {
                         >
                           Los datos de los pasajeros
                           cumplen las validaciones del
-                          formulario. La reserva todavía
-                          no se ha registrado en SQL Server
-                          y no se realizó ningún pago.
+                          formulario. La reserva todavía no se ha registrado y no se realizó ningún pago.
                         </p>
                       </div>
                     </div>

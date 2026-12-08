@@ -479,8 +479,7 @@ export default function Politicas({
         </h1>
 
         <p>
-          RF17 · Consulta y administración de
-          las condiciones de transporte
+          Condiciones de transporte que el cliente acepta al reservar
         </p>
       </div>
 

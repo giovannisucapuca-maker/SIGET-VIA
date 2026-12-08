@@ -445,7 +445,7 @@ export default function ReclamacionesPublicas() {
 
       '',
 
-      'Prototipo academico SIGET-VIA.'
+      'Transportes Via S.A.C. - Libro de Reclamaciones.'
     ];
 
     let y = 60;

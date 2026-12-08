@@ -733,8 +733,7 @@ export default function Manifiestos({
           </h1>
 
           <p>
-            RF16 · Consulta de pasajeros y
-            asientos asignados por viaje
+            Pasajeros y asientos asignados por viaje
           </p>
         </div>
 
@@ -1072,8 +1071,7 @@ export default function Manifiestos({
         </h1>
 
         <p>
-          RF16 · Consulta y generación
-          de manifiestos por viaje
+          Lista de pasajeros de cada viaje para el embarque
         </p>
       </div>
 

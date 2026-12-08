@@ -492,13 +492,7 @@ export default function RegistroCliente() {
               <h3>Información sobre tus datos</h3>
 
               <p>
-                Este es un prototipo académico.
-                Los datos de prueba registrados
-                se utilizarán para crear la cuenta,
-                autenticar al usuario y gestionar
-                las reservas dentro de SIGET-VÍA.
-                No utilices datos personales reales
-                en las pruebas.{' '}
+                Usaremos tus datos para crear tu cuenta, identificarte al iniciar sesión y gestionar tus reservas y viajes, conforme a la Ley N.° 29733 de Protección de Datos Personales.{' '}
                 <Link to="/condiciones#cond-PRIVACIDAD" target="_blank" rel="noopener">
                   Ver política de privacidad y condiciones del servicio
                 </Link>
@@ -518,9 +512,7 @@ export default function RegistroCliente() {
               />
 
               <span>
-                He leído y acepto el aviso
-                de tratamiento de datos mostrado
-                para este prototipo académico.
+                He leído y acepto la política de privacidad y el tratamiento de mis datos personales.
               </span>
             </label>
 
@@ -556,8 +548,7 @@ export default function RegistroCliente() {
         </section>
 
         <footer className="registro-pie">
-          SIGET-VÍA · Prototipo académico de gestión
-          de transporte interprovincial
+          Transportes Vía S.A.C. · Transporte interprovincial de pasajeros
         </footer>
       </main>
     </div>

@@ -238,8 +238,10 @@ Durante el desarrollo se incorporaron estructuras y funcionalidades adicionales.
 
 | Archivo | Uso |
 |---|---|
-| `database/01_esquema_sqlserver.sql` | Esquema inicial. |
-| `database/02_actualizacion_sqlserver.sql` | Agrega la tabla `Terminal`, los terminales de la ruta y la fecha de vencimiento de licencia. Se ejecuta una vez y se puede repetir sin problema. |
+| `database/01_esquema_sqlserver.sql` | Esquema base: el modelo físico del informe. Solo para una base nueva. |
+| `database/03_sincronizar_con_el_sistema.sql` | Agrega todo lo que el sistema necesita y no está en el modelo base: tipos de servicio, terminales, vencimiento de licencia, consulta privada de reclamaciones, constancia de políticas aceptadas, códigos automáticos (RSV-, REC-, B001-) y las 5 políticas obligatorias. Se puede ejecutar varias veces y termina con una tabla de verificación. |
+| `database/02_actualizacion_sqlserver.sql` | Versión anterior; su contenido ya está en el 03. |
+| `database/04_datos_de_prueba.sql` | Opcional. Carga terminales, rutas, buses con asientos, conductores, viajes futuros y pasajeros de prueba (conductores y pasajeros ficticios). |
 | `database/RESPALDO.md` | Cómo respaldar (`npm run respaldo`) y restaurar la base (RNF8). |
 
 **Importante:** Este archivo corresponde al esquema SQL versionado en el repositorio. No debe ejecutarse sobre una base existente sin revisar previamente su contenido y contar con un respaldo actualizado. El archivo de esquema inicial no constituye por sí solo un sistema completo de migraciones incrementales.
@@ -287,13 +289,27 @@ SIGET-VIA/
 │   ├── .env.example               variables de entorno de las tres capas
 │   └── entorno.js                 carga config/.env
 ├── database/                      ← SCRIPTS SQL
-│   └── 01_esquema_sqlserver.sql   esquema de SIGET_VIA_DB (SQL Server)
-├── tests/                         ← PRUEBAS (node --test)
-│   ├── api.test.mjs               142 casos de la API con base de datos simulada
-│   ├── capas.test.mjs             verifica que se respeten las capas
+│   ├── 01_esquema_sqlserver.sql   esquema base de SIGET_VIA_DB
+│   └── 03_sincronizar_con_el_sistema.sql   completa la base para el sistema
+├── tests/                         ← PRUEBAS
+│   ├── unitarias/                 pruebas unitarias
+│   │   ├── negocio.test.mjs       errores, token, permisos (node --test)
+│   │   └── presentacion.test.ts   reglas de validación de pantallas (Vitest)
+│   ├── integracion/               pruebas de integración
+│   │   ├── api.test.mjs           casos de la API con base de datos simulada
+│   │   ├── capas.test.mjs         verifica que se respeten las capas
+│   │   ├── esperado/api.json      respuestas esperadas
+│   │   └── bd/bd-real.test.mjs    capa de datos contra SQL Server real
+│   ├── postman/                   pruebas de integración de la API con Postman
+│   │   ├── SIGET-VIA.postman_collection.json   45 peticiones, 220 comprobaciones
+│   │   ├── SIGET-VIA-local.postman_environment.json
+│   │   └── LEEME.md               cómo importarla y ejecutarla
+│   ├── ui/                        pruebas de interfaz de usuario (Playwright)
+│   │   ├── interfaz.spec.mjs      19 recorridos en el navegador
+│   │   ├── playwright.config.mjs
+│   │   └── servidor-api-prueba.mjs
 │   ├── verificar-capas.mjs
-│   ├── apoyo/                     controlador SQL simulado
-│   └── esperado/api.json          respuestas esperadas
+│   └── apoyo/                     controlador SQL simulado
 ├── docs/
 │   └── ARQUITECTURA.md            detalle de la arquitectura módulo por módulo
 ├── package.json                   proyecto raíz (npm workspaces: instala las tres capas)
@@ -340,7 +356,7 @@ Si se trata de una instalación nueva, ejecutar el esquema después de comprobar
 
 Si ya existe una base `SIGET_VIA_DB` con datos, realizar primero un respaldo y verificar las diferencias de estructura.
 
-En todos los casos, ejecutar después `database/02_actualizacion_sqlserver.sql`.
+En todos los casos, ejecutar después `database/03_sincronizar_con_el_sistema.sql` y comprobar que la tabla de verificación final diga `OK` en todas las filas.
 
 ### Paso 3. Configurar las variables de entorno
 
@@ -387,13 +403,30 @@ Aplicación: `http://localhost:5173`. La pantalla inicial es la página pública
 ### Paso 6. Pruebas y compilación
 
 ```powershell
-npm test              # pruebas de la API y de la arquitectura
-npm run check:capas   # solo la verificación de capas
-npm run build         # compila la capa de presentación
-npm run respaldo      # respaldo .bak de la base (ver database/RESPALDO.md)
+npm test                  # unitarias + integración (no necesita SQL Server)
+npm run test:unitarias    # solo pruebas unitarias (negocio y presentación)
+npm run test:unitarias:negocio       # unitarias de la capa de negocio (node:test)
+npm run test:unitarias:presentacion  # unitarias de la capa de presentación (Vitest)
+npm run test:unitarias:visual        # las de presentación en el navegador (Vitest UI)
+npm run test:integracion  # API completa con base simulada + verificación de capas
+npm run test:bd           # integración con SQL Server real (usa config/.env, no deja datos)
+npm run test:postman -- --env-var adminClave=CLAVE   # colección Postman con Newman (API encendida)
+npm run test:ui           # interfaz de usuario en el navegador (Playwright)
+npm run check:capas       # solo la verificación de capas
+npm run build             # compila la capa de presentación
+npm run respaldo          # respaldo .bak de la base (ver database/RESPALDO.md)
 ```
 
-Las pruebas usan una base de datos simulada; no reemplazan las pruebas con SQL Server real.
+La colección de Postman también se puede importar en la aplicación Postman y ejecutar con **Run collection**; los pasos están en `tests/postman/LEEME.md`.
+
+Antes de la primera prueba de interfaz se instala el navegador de Playwright una sola vez:
+
+```powershell
+npx playwright install chromium
+```
+
+Si no se puede descargar, se usa el Chrome o Edge ya instalados: `$env:PW_CHANNEL="chrome"; npm run test:ui` (o `"msedge"`).
+El informe HTML queda en `tests/ui/reporte` (`npx playwright show-report tests/ui/reporte`).
 
 ---
 

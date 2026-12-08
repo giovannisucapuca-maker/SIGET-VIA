@@ -109,7 +109,7 @@ export default function CondicionesServicio() {
             </div>
 
             <p className="condiciones-nota">
-              Políticas referenciales del prototipo académico SIGET-VÍA.
+              Condiciones vigentes de Transportes Vía S.A.C.
             </p>
           </>
         )}

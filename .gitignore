@@ -47,3 +47,7 @@ Thumbs.db
 # Fotografías cargadas por usuarios
 app/datos/uploads/perfiles/*
 !app/datos/uploads/perfiles/.gitkeep
+# Resultados de pruebas de interfaz (Playwright)
+tests/ui/resultados/
+tests/ui/reporte/
+tests/postman/reporte-postman.html

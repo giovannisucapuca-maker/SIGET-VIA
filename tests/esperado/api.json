@@ -1318,7 +1318,7 @@
    "PagoID": 1,
    "CodigoComprobante": "B001-41",
    "Total": 100,
-   "mensaje": "Venta, pago simulado y auditoría registrados correctamente."
+   "mensaje": "Venta y pago registrados correctamente."
   }
  },
  {
@@ -1364,7 +1364,7 @@
    "PagoID": 42,
    "Estado": "ANULADA",
    "EstadoPago": "ANULADO",
-   "mensaje": "Venta y pago simulados anulados correctamente. La auditoría fue registrada. Reserva y asientos sin cambios."
+   "mensaje": "Venta y pago anulados correctamente. La reserva y sus asientos no cambiaron."
   }
  },
  {
@@ -1385,7 +1385,7 @@
   "nombre": "anular dos pagos",
   "status": 409,
   "cuerpo": {
-   "error": "La venta debe tener exactamente un pago simulado para anularse."
+   "error": "La venta debe tener exactamente un pago registrado para anularse."
   }
  },
  {
@@ -1529,7 +1529,7 @@
   "nombre": "venta pago rechazado",
   "status": 402,
   "cuerpo": {
-   "error": "El pago simulado fue rechazado. La venta no se registró; puedes intentar con otro método de pago."
+   "error": "El pago fue rechazado. La venta no se registró; puedes intentar con otro método de pago."
   }
  },
  {

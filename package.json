@@ -16,13 +16,25 @@
     "build": "npm run build -w siget-via-presentacion",
     "seed": "node app/datos/scripts/seed-admin.js",
     "respaldo": "node app/datos/scripts/respaldar.js",
-    "test": "node --import ./tests/apoyo/registrar.mjs --test \"tests/*.test.mjs\"",
-    "check:capas": "node tests/verificar-capas.mjs"
+    "test": "npm run test:unitarias && npm run test:integracion",
+    "check:capas": "node tests/verificar-capas.mjs",
+    "test:unitarias": "npm run test:unitarias:negocio && npm run test:unitarias:presentacion",
+    "test:unitarias:negocio": "node --import ./tests/apoyo/registrar.mjs --test --test-reporter=spec tests/unitarias/negocio.test.mjs",
+    "test:unitarias:presentacion": "npm test -w siget-via-presentacion",
+    "test:unitarias:visual": "npm run test:visual -w siget-via-presentacion",
+    "test:integracion": "node --import ./tests/apoyo/registrar.mjs --test tests/integracion/api.test.mjs tests/integracion/capas.test.mjs",
+    "test:bd": "node --test tests/integracion/bd/bd-real.test.mjs",
+    "test:ui": "playwright test -c tests/ui/playwright.config.mjs",
+    "test:todo": "npm test && npm run test:ui",
+    "test:postman": "npx --yes -p newman@6 -p newman-reporter-htmlextra newman run tests/postman/SIGET-VIA.postman_collection.json -e tests/postman/SIGET-VIA-local.postman_environment.json -r cli,htmlextra --reporter-htmlextra-export tests/postman/reporte-postman.html --reporter-htmlextra-title \"SIGET-VIA - Pruebas de integracion (Postman)\""
   },
   "dependencies": {
     "dotenv": "^16.4.5"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
   }
 }

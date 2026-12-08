@@ -1356,3 +1356,173 @@
 .via-publica-terminales svg {
   color: var(--via-naranja);
 }
+
+/* =====================================================
+   HORARIO DEL VIAJE (tarjeta de resultados)
+   La ruta se dibuja como una carretera: dos puntos unidos
+   por una línea discontinua, con la hora en cada extremo.
+   ===================================================== */
+
+.via-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.via-publica-viaje.via-horario {
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 28px;
+  padding: 22px 26px;
+  border-radius: 14px;
+  border: 1px solid #e1e8ef;
+  box-shadow: 0 1px 2px rgba(14, 34, 56, 0.05), 0 8px 22px rgba(14, 34, 56, 0.05);
+  transition: border-color 0.15s;
+}
+
+.via-publica-viaje.via-horario:hover {
+  border-color: #f3c48e;
+}
+
+.via-publica-viaje-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.via-publica-bus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #5b6b7f;
+  font-size: 13.5px;
+}
+
+.via-trayecto {
+  display: grid;
+  grid-template-columns: auto minmax(90px, 1fr) auto;
+  align-items: start;
+  gap: 18px;
+  margin: 16px 0 12px;
+}
+
+.via-trayecto-punto {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.via-trayecto-fin {
+  text-align: right;
+}
+
+.via-trayecto-punto strong {
+  font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 700;
+  color: #0e2238;
+  font-variant-numeric: tabular-nums;
+}
+
+.via-trayecto-ciudad {
+  font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: #0e2238;
+  margin-top: 6px;
+}
+
+.via-trayecto-punto small {
+  color: #5b6b7f;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.via-trayecto-linea {
+  position: relative;
+  height: 34px;
+  display: grid;
+  place-items: start center;
+}
+
+/* la carretera */
+.via-trayecto-linea::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 17px;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, #f28c1b 0 14px, transparent 14px 22px);
+}
+
+/* origen y destino */
+.via-trayecto-linea::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  height: 13px;
+  background:
+    radial-gradient(circle at 6px 50%, #0e2238 0 5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 6px) 50%, #fff 0 3px, #0e2238 3.5px 6px, transparent 6.5px);
+}
+
+.via-trayecto-linea span {
+  position: relative;
+  top: -6px;
+  background: #fff;
+  padding: 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5b6b7f;
+  white-space: nowrap;
+}
+
+.via-publica-viaje.via-horario .via-publica-disponible,
+.via-publica-viaje.via-horario .via-publica-agotado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+/* Menú del portal en celular: se desplaza en horizontal en lugar de cortarse */
+@media (max-width: 760px) {
+  .via-publica-enlaces {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 20px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+
+  .via-publica-enlaces::-webkit-scrollbar {
+    display: none;
+  }
+
+  .via-publica-enlaces a {
+    white-space: nowrap;
+  }
+
+  .via-publica-viaje.via-horario {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .via-trayecto {
+    gap: 10px;
+  }
+
+  .via-trayecto-punto strong {
+    font-size: 28px;
+  }
+}

@@ -62,7 +62,7 @@ export function descargarConstanciaReclamacion(r: DatosConstanciaReclamacion) {
     'La constancia acredita el registro de la reclamacion,',
     'no su resolucion definitiva.',
     '',
-    'Prototipo academico SIGET-VIA.'
+    'Transportes Via S.A.C. - Libro de Reclamaciones.'
   ];
 
   let y = 60;

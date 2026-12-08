@@ -378,8 +378,7 @@ export default function Pagos({
         <h1>Gestión de pagos</h1>
 
         <p>
-          Historial de pagos simulados,
-          estados y trazabilidad
+          Historial de pagos, estados y trazabilidad
         </p>
       </div>
 
@@ -464,7 +463,7 @@ export default function Pagos({
         <div className="section-heading">
           <div>
             <h2>
-              Registros · Gestión de pagos
+              Pagos registrados
             </h2>
 
             <p>
@@ -494,8 +493,7 @@ export default function Pagos({
             fontSize: 13
           }}
         >
-          Los pagos son simulados. El registro
-          y la anulación se realizan desde
+          El registro y la anulación de pagos se realizan desde
           <strong> Gestión de Ventas</strong>.
           Este módulo permite consultar su historial
           y los eventos de auditoría existentes.
@@ -753,7 +751,7 @@ export default function Pagos({
             className="dialog"
             role="dialog"
             aria-modal="true"
-            aria-label="Detalle de pago simulado"
+            aria-label="Detalle del pago"
             style={{
               width: '95%',
               maxWidth: 900,
@@ -859,14 +857,7 @@ export default function Pagos({
                     <td>{detalle.EstadoVenta}</td>
                   </tr>
 
-                  <tr>
-                    <th>Simulado</th>
-                    <td>
-                      {Boolean(detalle.EsSimulado)
-                        ? 'Sí'
-                        : 'No'}
-                    </td>
-                  </tr>
+                  
                 </tbody>
               </table>
             </div>
@@ -954,8 +945,7 @@ export default function Pagos({
               }}
             >
               <FileText size={17} />
-              Esta operación es simulada y
-              no representa un cobro bancario real.
+              Documento interno. No reemplaza al comprobante electrónico emitido ante SUNAT.
             </div>
 
             <div className="dialog-actions">

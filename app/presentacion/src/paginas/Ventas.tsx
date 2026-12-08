@@ -138,7 +138,7 @@ function generarConstancia(detalle: VentaDetalle): jsPDF {
     doc.text('TRANSPORTES VIA S.A.C.', x, 24);
 
     doc.text(
-      'CONSTANCIA DE VENTA SIMULADA',
+      'CONSTANCIA DE VENTA',
       194,
       21,
       { align: 'right' }
@@ -246,7 +246,7 @@ function generarConstancia(detalle: VentaDetalle): jsPDF {
     );
   });
 
-  seccion('PAGO SIMULADO');
+  seccion('PAGO');
 
   detalle.pagos.forEach(p => {
     linea('Método:', p.Metodo);
@@ -280,7 +280,7 @@ function generarConstancia(detalle: VentaDetalle): jsPDF {
   doc.setFontSize(8);
 
   const aviso = doc.splitTextToSize(
-    'OPERACION SIMULADA - DOCUMENTO INTERNO DE PRUEBAS ACADEMICAS. No acredita un cobro real ni constituye comprobante de pago tributario.',
+    'Documento interno de Transportes Via S.A.C. No reemplaza al comprobante electronico emitido ante SUNAT.',
     175
   );
 
@@ -498,7 +498,7 @@ export default function Ventas({
     }
 
     const confirmado = await Swal.fire({
-      title: 'Confirmar venta simulada',
+      title: 'Confirmar venta',
       text:
         `¿Registrar ${seleccionada.Codigo} ` +
         `por ${soles(seleccionada.Total)} ` +
@@ -530,7 +530,7 @@ export default function Ventas({
       setError('');
 
       await alertaExito(
-        `Venta simulada ${
+        `Venta ${
           creada.CodigoComprobante ||
           `#${creada.VentaID}`
         } registrada.`,
@@ -566,12 +566,12 @@ export default function Ventas({
     }
 
     const confirmado = await Swal.fire({
-      title: 'Anular venta simulada',
+      title: 'Anular venta',
       text:
         `Se anularán la venta ${
           v.CodigoComprobante ||
           `#${v.VentaID}`
-        } y su pago simulado. ` +
+        } y su pago. ` +
         'La reserva y sus asientos permanecerán intactos.',
       icon: 'warning',
       showCancelButton: true,
@@ -593,7 +593,7 @@ export default function Ventas({
       setDetalle(actualizada);
 
       await alertaExito(
-        'Venta y pago simulado anulados, sin eliminar registros.',
+        'La venta y su pago quedaron anulados. El historial se conserva.',
         'Anulación realizada'
       );
 
@@ -617,17 +617,16 @@ export default function Ventas({
       <div className="heading">
         <h1>Gestión de ventas</h1>
         <p>
-          Ventas de pasajes, pagos simulados
-          y constancias internas
+          Venta de pasajes a partir de reservas, cobro y constancias
         </p>
       </div>
 
       <div className="panel">
         <div className="section-heading">
           <div>
-            <h2>Registros · Gestión de ventas</h2>
+            <h2>Ventas registradas</h2>
             <p>
-              Operaciones simuladas vinculadas a reservas
+              Cada venta corresponde a una reserva y a su pago
             </p>
           </div>
 
@@ -760,7 +759,7 @@ export default function Ventas({
             className="dialog"
             role="dialog"
             aria-modal="true"
-            aria-label="Nueva venta simulada"
+            aria-label="Nueva venta"
             style={{
               width: '95%',
               maxWidth: 850,
@@ -770,7 +769,7 @@ export default function Ventas({
           >
             <div className="dialog-head">
               <h2>
-                Registrar venta y pago simulado
+                Registrar venta
               </h2>
 
               <button
@@ -790,9 +789,7 @@ export default function Ventas({
                 padding: 14,
                 marginBottom: 16
               }}>
-                Esta operación es una{' '}
-                <strong>simulación académica</strong>.
-                No se procesa ningún pago real.
+                Registra aquí el resultado del cobro realizado en caja o con el terminal de pago.
               </div>
 
               <div className="fields">
@@ -834,7 +831,7 @@ export default function Ventas({
                 </label>
 
                 <label>
-                  Método de pago simulado
+                  Método de pago
 
                   <select
                     value={metodo}
@@ -861,7 +858,7 @@ export default function Ventas({
                 </label>
 
                 <label>
-                  Referencia simulada (opcional)
+                  Número de operación (opcional)
 
                   <input
                     maxLength={100}
@@ -870,12 +867,12 @@ export default function Ventas({
                     onChange={e =>
                       setReferencia(e.target.value)
                     }
-                    placeholder="Ej.: SIM-TRANSFER-001"
+                    placeholder="Ej.: 004512"
                   />
                 </label>
 
                 <label>
-                  Resultado de la simulación de pago
+                  Resultado del cobro
 
                   <select
                     value={resultadoSimulado}
@@ -938,7 +935,7 @@ export default function Ventas({
                       {soles(seleccionada.Total)}
                     </strong>
 
-                    <p>Pago simulado del 100 %</p>
+                    <p>Pago del 100 %</p>
                   </div>
                 </div>
               ) : !cargandoReservas &&
@@ -1111,8 +1108,7 @@ export default function Ventas({
               marginTop: 18,
               color: AZUL
             }}>
-              Pagos simulados
-            </h3>
+              Pagos </h3>
 
             <div className="table-wrap">
               <table>
@@ -1165,10 +1161,7 @@ export default function Ventas({
               fontSize: 12,
               color: '#64748b'
             }}>
-              Documento interno. Los pagos y
-              constancias de este módulo son
-              simulados y no tienen validez
-              tributaria.
+              Documento interno. No reemplaza al comprobante electrónico emitido ante SUNAT.
             </p>
 
             <div

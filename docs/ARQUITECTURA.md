@@ -66,7 +66,7 @@ Flujo: `paginas/*.tsx` → `reglas/*.ts` → `servicios/api/*.api.ts` → `servi
 | `scripts/seed-admin.js` | Crea el administrador inicial (`npm run seed`) |
 | `uploads/perfiles/` | Fotografías de perfil |
 
-El script de la base de datos está en `database/01_esquema_sqlserver.sql`.
+Los scripts de la base de datos están en `database/`: `01_esquema_sqlserver.sql` crea el esquema base y `03_sincronizar_con_el_sistema.sql` agrega lo que el sistema necesita (se ejecuta después del 01, o sobre una base existente).
 
 ## 6. Módulo por módulo (backend)
 
@@ -107,11 +107,19 @@ El script de la base de datos está en `database/01_esquema_sqlserver.sql`.
 
 ## 9. Pruebas
 
+| Tipo | Comando | Qué comprueba |
+|---|---|---|
+| Unitarias | `npm run test:unitarias` | 20 pruebas de negocio (errores HTTP, manejo de errores SQL, token JWT, permisos por rol) y 41 de presentación (DNI, RUC, placas, montos, licencias, fechas, sesión y rutas permitidas) |
+| Integración | `npm run test:integracion` | 184 pruebas: API completa por HTTP (correctos, validaciones, permisos, 404, 409, errores SQL) con base simulada + verificación de capas |
+| Integración (Postman) | Postman → Run collection, o `npm run test:postman` | 45 peticiones y 220 comprobaciones a la API encendida con SQL Server real: autenticación, registro, portal público, permisos, CRUD de terminales y consultas de gestión |
+| Integración (BD real) | `npm run test:bd` | 8 pruebas contra SQL Server: conexión, tablas, códigos calculados, catálogos, lectura con repositorios y escritura con ROLLBACK |
+| Interfaz de usuario | `npm run test:ui` | 19 recorridos en el navegador con Playwright: acceso, menú por perfil, permisos, búsqueda pública, registro y vista en celular |
+
 | Comando | Qué comprueba |
 |---|---|
-| `npm test` | 182 casos de la API (correctos, validaciones, permisos, 404, 409, errores SQL) con base de datos simulada + verificación de capas |
+| `npm test` | Unitarias + integración (no requiere SQL Server) |
 | `npm run check:capas` | Que ninguna capa se salte el orden presentacion → negocio → datos |
 | `npm run build` | Compilación TypeScript y Vite de la presentación |
 | `npm run respaldo` | Respaldo de la base con SQL Server real (no es una prueba) |
 
-Durante la reorganización también se comprobó que la API expone los mismos 92 endpoints que antes, que las respuestas coinciden con la versión original y que 26 pantallas hacen las mismas llamadas a la API. Cambio intencional: un OPERADOR que intenta crear una reserva recibe 403 (antes 500). Falta probar con SQL Server real.
+Durante la reorganización también se comprobó que la API expone los mismos 92 endpoints que antes, que las respuestas coinciden con la versión original y que 26 pantallas hacen las mismas llamadas a la API. Cambio intencional: un OPERADOR que intenta crear una reserva recibe 403 (antes 500). La prueba con SQL Server real se ejecuta con `npm run test:bd`.

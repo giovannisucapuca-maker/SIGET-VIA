@@ -1,4 +1,6 @@
 -- =====================================================
+-- NOTA: este contenido ya está incluido en 03_sincronizar_con_el_sistema.sql.
+--       Si ejecutas el 03, no necesitas este archivo.
 -- SIGET-VÍA — Actualización 02 (ejecutar UNA vez en SSMS antes
 -- de iniciar la nueva versión; se puede repetir sin problema).
 --

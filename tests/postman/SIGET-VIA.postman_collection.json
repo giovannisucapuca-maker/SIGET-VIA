@@ -1,0 +1,1854 @@
+{
+  "info": {
+    "_postman_id": "c69735fd-e302-5ff0-9504-dde698a13f56",
+    "name": "SIGET-VÍA — Pruebas de integración de la API",
+    "description": "Pruebas de integración de la capa de negocio (API REST) con la capa de datos (SQL Server) de SIGET-VÍA.\n\nRequisitos: API en ejecución (npm run dev:api), scripts SQL 01, 03 y 04 ejecutados, y el entorno 'SIGET-VÍA Local' seleccionado con el correo y la contraseña del administrador.\n\nEjecutar en orden con el Collection Runner: cada carpeta usa los tokens e identificadores que guarda la anterior.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{tokenAdmin}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Comprobaciones comunes a todas las peticiones",
+          "pm.test('Responde en menos de 3 segundos', () => pm.expect(pm.response.responseTime).to.be.below(3000));",
+          "pm.test('Responde en formato JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "sufijo",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenCliente",
+      "value": ""
+    },
+    {
+      "key": "viajeId",
+      "value": ""
+    },
+    {
+      "key": "terminalId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Estado del sistema",
+      "description": "Comprueba que la API (capa de negocio) responde y que llega a SQL Server (capa de datos).",
+      "item": [
+        {
+          "name": "PI-01 API y base de datos disponibles",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Sufijo único para que cada ejecución use datos nuevos (correo, nombre de terminal).",
+                  "pm.collectionVariables.set('sufijo', String(Date.now()).slice(-8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('La API está en línea', () => pm.expect(b.status).to.eql('ok'));",
+                  "pm.test('La base de datos está conectada', () => pm.expect(b.database).to.eql('connected'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Autenticación (RF1)",
+      "description": "Inicio de sesión con JWT y consulta del usuario de la sesión.",
+      "item": [
+        {
+          "name": "PI-02 Login sin datos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('La API no bloqueó por exceso de intentos (si falla: reinicie npm run dev:api)', () => pm.response.to.not.have.status(429));",
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-03 Login con correo sin formato válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"admin\",\n  \"contrasena\": \"Algo1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-04 Login con contraseña incorrecta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Credenciales inválidas', () => pm.expect(pm.response.json().error).to.eql(\"Credenciales inválidas\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{adminCorreo}}\",\n  \"contrasena\": \"ClaveIncorrecta99\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-05 Login con intento de inyección SQL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('No entrega token', () => pm.expect(pm.response.json().token).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"' OR 1=1 --\",\n  \"contrasena\": \"' OR '1'='1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-06 Login del administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Entrega un token JWT', () => pm.expect(b.token).to.match(/^[\\w-]+\\.[\\w-]+\\.[\\w-]+$/));",
+                  "pm.test('El perfil es ADMINISTRADOR', () => pm.expect(b.usuario.Rol).to.eql('ADMINISTRADOR'));",
+                  "pm.test('No expone la contraseña', () => pm.expect(b.usuario).to.not.have.property('ContrasenaHash'));",
+                  "pm.collectionVariables.set('tokenAdmin', b.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{adminCorreo}}\",\n  \"contrasena\": \"{{adminClave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-07 Usuario de la sesión (me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const u = pm.response.json().usuario;",
+                  "pm.test('Devuelve el usuario que inició sesión', () => pm.expect(u.Correo.toLowerCase()).to.eql(pm.environment.get('adminCorreo').toLowerCase()));",
+                  "pm.test('Usuario activo con nombres', () => pm.expect(u.Nombres).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-08 Sesión sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Autenticación requerida', () => pm.expect(pm.response.json().error).to.eql(\"Autenticación requerida\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-09 Sesión con token alterado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Sesión inválida o vencida', () => pm.expect(pm.response.json().error).to.eql(\"Sesión inválida o vencida\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}x",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Registro de clientes (RF2)",
+      "description": "Registro público de cuentas de cliente y sus validaciones. Crea una cuenta de cliente de prueba por ejecución.",
+      "item": [
+        {
+          "name": "PI-10 Registro con contraseñas distintas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('La API no bloqueó por exceso de intentos (si falla: reinicie npm run dev:api)', () => pm.response.to.not.have.status(429));",
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Las contraseñas no coinciden.', () => pm.expect(pm.response.json().error).to.eql(\"Las contraseñas no coinciden.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/publico/clientes/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publico",
+                "clientes",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Rosa Elena\",\n  \"apellidos\": \"Condori Huamán\",\n  \"correo\": \"cliente.{{sufijo}}@prueba.pe\",\n  \"telefono\": \"987654321\",\n  \"contrasena\": \"Segura2026\",\n  \"confirmarContrasena\": \"Segura2027\",\n  \"aceptaPrivacidad\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-11 Registro intentando elegir el rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('El servidor no acepta rolId del visitante', () => pm.response.to.not.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/publico/clientes/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publico",
+                "clientes",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Rosa Elena\",\n  \"apellidos\": \"Condori Huamán\",\n  \"correo\": \"cliente.{{sufijo}}@prueba.pe\",\n  \"telefono\": \"987654321\",\n  \"contrasena\": \"Segura2026\",\n  \"confirmarContrasena\": \"Segura2026\",\n  \"aceptaPrivacidad\": true,\n  \"rolId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-12 Registro de cliente correcto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('La cuenta se crea con perfil CLIENTE', () => pm.expect(b.usuario.Rol).to.eql('CLIENTE'));",
+                  "pm.test('El correo se guarda en minúsculas', () => pm.expect(b.usuario.Correo).to.eql(b.usuario.Correo.toLowerCase()));",
+                  "pm.test('Mensaje de confirmación', () => pm.expect(b.mensaje).to.include('Cuenta creada'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/publico/clientes/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publico",
+                "clientes",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Rosa Elena\",\n  \"apellidos\": \"Condori Huamán\",\n  \"correo\": \"cliente.{{sufijo}}@prueba.pe\",\n  \"telefono\": \"987654321\",\n  \"contrasena\": \"Segura2026\",\n  \"confirmarContrasena\": \"Segura2026\",\n  \"aceptaPrivacidad\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-13 Registro con correo ya usado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Ya existe una cuenta con este correo.', () => pm.expect(pm.response.json().error).to.eql(\"Ya existe una cuenta con este correo.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/publico/clientes/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publico",
+                "clientes",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Rosa Elena\",\n  \"apellidos\": \"Condori Huamán\",\n  \"correo\": \"cliente.{{sufijo}}@prueba.pe\",\n  \"telefono\": \"987654321\",\n  \"contrasena\": \"Segura2026\",\n  \"confirmarContrasena\": \"Segura2026\",\n  \"aceptaPrivacidad\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-14 Login del cliente registrado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('El perfil es CLIENTE', () => pm.expect(b.usuario.Rol).to.eql('CLIENTE'));",
+                  "pm.collectionVariables.set('tokenCliente', b.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"cliente.{{sufijo}}@prueba.pe\",\n  \"contrasena\": \"Segura2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Portal público (RF3)",
+      "description": "Búsqueda de viajes, asientos y condiciones del servicio sin iniciar sesión. Usa los datos del script 04.",
+      "item": [
+        {
+          "name": "PI-15 Buscar viajes LIMA → TRUJILLO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const viajes = pm.response.json();",
+                  "pm.test('Devuelve una lista', () => pm.expect(viajes).to.be.an('array'));",
+                  "pm.test('Todos los viajes son LIMA → TRUJILLO', () => viajes.forEach(v => {",
+                  "  pm.expect(v.Origen).to.eql('LIMA'); pm.expect(v.Destino).to.eql('TRUJILLO');",
+                  "}));",
+                  "pm.test('Solo muestra salidas futuras', () => viajes.forEach(v => pm.expect(new Date(v.Salida).getTime()).to.be.above(Date.now() - 6 * 3600e3)));",
+                  "pm.test('Ocupados nunca supera a registrados', () => viajes.forEach(v => pm.expect(Number(v.AsientosOcupados)).to.be.at.most(Number(v.AsientosRegistrados))));",
+                  "pm.test('Hay viajes de prueba (script 04)', () => pm.expect(viajes.length, 'Ejecute database/04_datos_de_prueba.sql').to.be.above(0));",
+                  "pm.collectionVariables.set('viajeId', viajes.length ? viajes[0].ViajeID : 999999999);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/publico/viajes?origen=LIMA&destino=TRUJILLO",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publico",
+                "viajes"
+              ],
+              "query": [
+                {
+                  "key": "origen",
+                  "value": "LIMA"
+                },
+                {
+                  "key": "destino",
+                  "value": "TRUJILLO"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-16 Buscar con fecha en formato incorrecto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Filtros de búsqueda inválidos.', () => pm.expect(pm.response.json().error).to.eql(\"Filtros de búsqueda inválidos.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/publico/viajes?fecha=05-12-2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publico",
+                "viajes"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "05-12-2026"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-17 Buscar con fecha pasada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: La fecha de viaje no puede ser anterior a hoy.', () => pm.expect(pm.response.json().error).to.eql(\"La fecha de viaje no puede ser anterior a hoy.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/publico/viajes?fecha=2020-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publico",
+                "viajes"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "2020-01-01"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-18 Asientos de un viaje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Corresponde al viaje buscado', () => pm.expect(String(b.viaje.ViajeID)).to.eql(String(pm.collectionVariables.get('viajeId'))));",
+                  "pm.test('Incluye el mapa de asientos', () => pm.expect(b).to.have.property('asientos'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/publico/asientos/{{viajeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publico",
+                "asientos",
+                "{{viajeId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-19 Asientos con identificador inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Identificador de viaje inválido.', () => pm.expect(pm.response.json().error).to.eql(\"Identificador de viaje inválido.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/publico/asientos/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publico",
+                "asientos",
+                "abc"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-20 Asientos de un viaje inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/publico/asientos/999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publico",
+                "asientos",
+                "999999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-21 Condiciones del servicio vigentes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "const tipos = p.map(x => x.Tipo);",
+                  "pm.test('Están las 5 políticas obligatorias', () =>",
+                  "  ['RESERVA', 'CANCELACION', 'REPROGRAMACION', 'CONTRATACION', 'PRIVACIDAD'].forEach(t => pm.expect(tipos).to.include(t)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/publico/condiciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publico",
+                "condiciones"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Seguridad y permisos (RNF)",
+      "description": "Rutas protegidas, permisos por perfil y rutas inexistentes.",
+      "item": [
+        {
+          "name": "PI-22 Terminales sin iniciar sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Autenticación requerida', () => pm.expect(pm.response.json().error).to.eql(\"Autenticación requerida\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/terminales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "PI-23 Cliente intenta ver terminales",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: No autorizado', () => pm.expect(pm.response.json().error).to.eql(\"No autorizado\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/terminales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-24 Cliente intenta ver reportes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reportes/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reportes",
+                "resumen"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-25 Cliente intenta crear un terminal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terminales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Terminal Indebido\",\n  \"ciudad\": \"Lima\",\n  \"direccion\": \"Av. Siempre Viva 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-26 Ruta inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Ruta no encontrada', () => pm.expect(pm.response.json().error).to.eql(\"Ruta no encontrada\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/no-existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "no-existe"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Terminales — CRUD (administrador)",
+      "description": "Registrar, consultar, editar y desactivar un terminal. El terminal de prueba queda INACTIVO al final.",
+      "item": [
+        {
+          "name": "PI-27 Listar terminales",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const t = pm.response.json();",
+                  "pm.test('Devuelve una lista', () => pm.expect(t).to.be.an('array'));",
+                  "pm.test('Cada terminal tiene nombre, ciudad y estado', () => t.forEach(x => {",
+                  "  pm.expect(x).to.include.keys('TerminalID', 'Nombre', 'Ciudad', 'Estado', 'RutasActivas');",
+                  "}));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/terminales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-28 Registrar terminal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('Devuelve el nuevo TerminalID', () => pm.expect(b.TerminalID).to.be.a('number').and.above(0));",
+                  "pm.test('Mensaje de confirmación', () => pm.expect(b.mensaje).to.eql('Terminal registrado correctamente.'));",
+                  "pm.collectionVariables.set('terminalId', b.TerminalID);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terminales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Terminal Postman {{sufijo}}\",\n  \"ciudad\": \"Chiclayo\",\n  \"direccion\": \"Av. Bolognesi 638\",\n  \"referencia\": \"Prueba automatizada\",\n  \"telefono\": \"(074) 555-0101\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PI-29 Registrar terminal duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Ya existe un terminal con ese nombre en esa ciudad.', () => pm.expect(pm.response.json().error).to.eql(\"Ya existe un terminal con ese nombre en esa ciudad.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terminales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Terminal Postman {{sufijo}}\",\n  \"ciudad\": \"Chiclayo\",\n  \"direccion\": \"Av. Bolognesi 638\",\n  \"referencia\": \"Prueba automatizada\",\n  \"telefono\": \"(074) 555-0101\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PI-30 Registrar terminal con nombre muy corto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: al menos 3 caracteres', () => pm.expect(pm.response.json().error).to.include(\"al menos 3 caracteres\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terminales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"AB\",\n  \"ciudad\": \"Chiclayo\",\n  \"direccion\": \"Av. Bolognesi 638\",\n  \"referencia\": \"Prueba automatizada\",\n  \"telefono\": \"(074) 555-0101\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PI-31 Registrar terminal con teléfono inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: El teléfono no tiene un formato válido.', () => pm.expect(pm.response.json().error).to.eql(\"El teléfono no tiene un formato válido.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terminales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Terminal Postman B{{sufijo}}\",\n  \"ciudad\": \"Chiclayo\",\n  \"direccion\": \"Av. Bolognesi 638\",\n  \"referencia\": \"Prueba automatizada\",\n  \"telefono\": \"abc\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PI-32 Consultar el terminal registrado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const t = pm.response.json();",
+                  "pm.test('Es el terminal registrado', () => pm.expect(t.Nombre).to.eql('Terminal Postman ' + pm.collectionVariables.get('sufijo')));",
+                  "pm.test('La ciudad se guarda en mayúsculas', () => pm.expect(t.Ciudad).to.eql('CHICLAYO'));",
+                  "pm.test('Está ACTIVO y sin rutas', () => { pm.expect(t.Estado).to.eql('ACTIVO'); pm.expect(t.RutasActivas).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/terminales/{{terminalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales",
+                "{{terminalId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-33 Editar el terminal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje de confirmación', () => pm.expect(pm.response.json().mensaje).to.eql('Terminal actualizado correctamente.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terminales/{{terminalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales",
+                "{{terminalId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Terminal Postman {{sufijo}}\",\n  \"ciudad\": \"Chiclayo\",\n  \"direccion\": \"Av. Bolognesi 640\",\n  \"referencia\": \"Editado desde Postman\",\n  \"telefono\": \"(074) 555-0101\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PI-34 Comprobar la edición",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "pm.test('La dirección cambió', () => pm.expect(pm.response.json().Direccion).to.eql('Av. Bolognesi 640'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/terminales/{{terminalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales",
+                "{{terminalId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-35 Cambiar a un estado no permitido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: El estado debe ser ACTIVO o INACTIVO.', () => pm.expect(pm.response.json().error).to.eql(\"El estado debe ser ACTIVO o INACTIVO.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terminales/{{terminalId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales",
+                "{{terminalId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"BORRADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PI-36 Desactivar el terminal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Queda INACTIVO', () => pm.expect(pm.response.json().Estado).to.eql('INACTIVO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terminales/{{terminalId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales",
+                "{{terminalId}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"INACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PI-37 Terminal inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Terminal no encontrado.', () => pm.expect(pm.response.json().error).to.eql(\"Terminal no encontrado.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/terminales/999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales",
+                "999999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-38 Terminal con identificador inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Identificador de terminal inválido.', () => pm.expect(pm.response.json().error).to.eql(\"Identificador de terminal inválido.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/terminales/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terminales",
+                "abc"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Consultas de gestión (administrador)",
+      "description": "Lecturas de los módulos de operación, comercial y reportes.",
+      "item": [
+        {
+          "name": "PI-39 Listar rutas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Devuelve una lista', () => pm.expect(datos).to.be.an('array'));",
+                  "",
+                  "pm.test('Cada ruta tiene origen, destino y distancia', () => datos.forEach(r => {",
+                  "  pm.expect(r.Origen).to.be.a('string'); pm.expect(r.Destino).to.be.a('string'); pm.expect(Number(r.DistanciaKm)).to.be.above(0);",
+                  "}));",
+                  "pm.test('Origen y destino son distintos', () => datos.forEach(r => pm.expect(r.Origen).to.not.eql(r.Destino)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rutas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rutas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-40 Tipos de servicio de bus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Devuelve una lista', () => pm.expect(datos).to.be.an('array'));",
+                  "",
+                  "pm.test('Están los 4 tipos de servicio', () => pm.expect(datos.length).to.be.at.least(4));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/buses/tipos-servicio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "buses",
+                "tipos-servicio"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-41 Listar buses",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Devuelve una lista', () => pm.expect(datos).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/buses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "buses"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-42 Listar viajes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Devuelve una lista', () => pm.expect(datos).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/viajes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "viajes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-43 Listar reservas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const datos = pm.response.json();",
+                  "pm.test('Devuelve una lista', () => pm.expect(datos).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-44 Resumen de reportes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Incluye el rango de fechas consultado', () => pm.expect(pm.response.json()).to.have.property('filtros'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reportes/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reportes",
+                "resumen"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-45 Reporte de un tipo inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: El tipo de reporte no existe.', () => pm.expect(pm.response.json().error).to.eql(\"El tipo de reporte no existe.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reportes/inexistente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reportes",
+                "inexistente"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

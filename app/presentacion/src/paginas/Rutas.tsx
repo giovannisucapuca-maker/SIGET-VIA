@@ -432,8 +432,7 @@ export default function Rutas({
       <div className="heading">
         <h1>Gestión de rutas</h1>
         <p>
-          RF6 · Registro, consulta, edición
-          y control de rutas
+          Rutas interprovinciales con su terminal de salida y de llegada
         </p>
       </div>
 
@@ -441,7 +440,7 @@ export default function Rutas({
         <div className="section-heading">
           <div>
             <h2>
-              Registros · Gestión de rutas
+              Rutas registradas
             </h2>
 
             <p>

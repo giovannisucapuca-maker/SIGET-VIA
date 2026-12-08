@@ -99,7 +99,7 @@ const TIPOS: Array<{
   {
     id: 'ventas',
     nombre: 'Ventas',
-    descripcion: 'Comprobantes y pagos simulados'
+    descripcion: 'Comprobantes, cobros y estado de pago'
   },
   {
     id: 'viajes',
@@ -187,10 +187,6 @@ const COLUMNAS: Record<
     {
       key: 'EstadoPago',
       titulo: 'Estado pago'
-    },
-    {
-      key: 'EsSimulado',
-      titulo: 'Simulado'
     }
   ],
   viajes: [
@@ -888,7 +884,7 @@ function exportarPDF(
     );
 
     doc.text(
-      'Fuente: SIGET_VIA_DB - SQL Server',
+      'Transportes Via S.A.C. - SIGET-VIA',
       ancho / 2,
       205,
       { align: 'center' }
@@ -1122,15 +1118,21 @@ export default function Reportes({
 
   const columnas = COLUMNAS[tipo];
 
+  // Si el indicador no llegó (sin datos o error), se muestra 0 y no "NaN".
+  const entero = (valor: unknown) => {
+    const n = Number(valor);
+    return Number.isFinite(n) ? n : 0;
+  };
+
   const indicadores = [
     {
       titulo: 'Reservas',
-      valor: Number(resumen.TotalReservas),
+      valor: entero(resumen.TotalReservas),
       Icono: Ticket
     },
     {
       titulo: 'Ventas registradas',
-      valor: Number(resumen.VentasRegistradas),
+      valor: entero(resumen.VentasRegistradas),
       Icono: Receipt
     },
     {
@@ -1142,14 +1144,12 @@ export default function Reportes({
     },
     {
       titulo: 'Viajes',
-      valor: Number(resumen.TotalViajes),
+      valor: entero(resumen.TotalViajes),
       Icono: BusFront
     },
     {
       titulo: 'Reclamaciones',
-      valor: Number(
-        resumen.TotalReclamaciones
-      ),
+      valor: entero(resumen.TotalReclamaciones),
       Icono: MessageSquareWarning
     }
   ];
@@ -1162,8 +1162,7 @@ export default function Reportes({
         <h1>Reportes administrativos</h1>
 
         <p>
-          RF14 · Consultas y análisis de
-          operaciones de SIGET-VÍA
+          Consultas y análisis de la operación
         </p>
       </div>
 
@@ -1227,8 +1226,7 @@ export default function Reportes({
             </h2>
 
             <p>
-              Información obtenida directamente
-              desde SQL Server
+              Información actualizada al momento de la consulta
             </p>
           </div>
 
@@ -1555,10 +1553,7 @@ export default function Reportes({
           }}
         />
 
-        Los reportes consultan información real
-        de SQL Server. Los pagos registrados
-        son simulados. Puedes exportar a Excel
-        (.xlsx), CSV o PDF.
+        Los reportes muestran la información registrada en el sistema. Puedes exportarlos a Excel (.xlsx), CSV o PDF.
       </p>
 
       <p

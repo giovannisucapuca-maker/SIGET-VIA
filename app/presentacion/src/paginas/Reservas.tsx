@@ -1134,7 +1134,7 @@ export default function Reservas({
 
       await alertaExito(
         datos.registrado
-          ? 'Pasajero encontrado en SQL Server.'
+          ? 'Pasajero ya registrado: se completaron sus datos.'
           : s.tipoDocumento === 'DNI'
             ? 'Datos del DNI recuperados.'
             : 'Documento no registrado. Completa los datos manualmente.',
@@ -1857,7 +1857,7 @@ export default function Reservas({
       <div className="panel">
         <div className="section-heading">
           <div>
-            <h2>Registros · Gestión de reservas</h2>
+            <h2>Reservas registradas</h2>
             <p>Administración de reservas de pasajes</p>
           </div>
 
@@ -2406,7 +2406,7 @@ export default function Reservas({
                               marginTop: 10
                             }}>
                               {s.pasajeroId
-                                ? 'Pasajero existente en SQL Server.'
+                                ? 'Pasajero ya registrado.'
                                 : 'Pasajero nuevo: se registrará al confirmar la reserva.'}
                             </p>
                           </>

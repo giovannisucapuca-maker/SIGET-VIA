@@ -949,7 +949,7 @@ export default function Viajes({
         <div className="section-heading">
           <div>
             <h2>
-              Registros · Gestión de viajes
+              Viajes registrados
             </h2>
             <p>
               Transporte interprovincial
@@ -1454,7 +1454,7 @@ export default function Viajes({
                           : 'Conductor: sin conflictos detectados para el horario indicado.'}</p>
                       </>
                     )}
-                    <small>La disponibilidad se vuelve a validar en SQL Server al guardar.</small>
+                    <small>La disponibilidad se vuelve a comprobar al guardar.</small>
                   </div>
                 )}
                 {/* TARIFA */}

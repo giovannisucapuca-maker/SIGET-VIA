@@ -30,7 +30,7 @@
   width: 100%;
   min-height: 100%;
   color: var(--cliente-texto);
-  font-family: 'Segoe UI', Arial, sans-serif;
+  font-family: 'Barlow', 'Segoe UI', Arial, sans-serif;
 }
 
 .cliente-inicio *,

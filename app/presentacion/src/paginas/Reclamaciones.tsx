@@ -395,7 +395,7 @@ function generarConstancia(reclamo: Reclamacion) {
 
   const nota = doc.splitTextToSize(
     'Esta constancia acredita el registro de la ' +
-    'solicitud en el prototipo academico SIGET-VIA. ' +
+    'solicitud en el Libro de Reclamaciones de Transportes Via S.A.C. ' +
     'No acredita una respuesta ni resolucion definitiva.',
     area
   ) as string[];
@@ -424,7 +424,7 @@ function generarConstancia(reclamo: Reclamacion) {
     doc.setTextColor(...gris);
 
     doc.text(
-      'SIGET-VIA | Documento de prueba academica',
+      'Transportes Via S.A.C. | Libro de Reclamaciones',
       margen,
       287
     );
@@ -880,7 +880,7 @@ export default function Reclamaciones({
                   color: AZUL
                 }}
               >
-                {Number(item.valor)}
+                {Number.isFinite(Number(item.valor)) ? Number(item.valor) : 0}
               </strong>
             </div>
           </div>
@@ -909,7 +909,7 @@ export default function Reclamaciones({
             <h2>Libro de Reclamaciones</h2>
 
             <p>
-              Reclamaciones almacenadas en SQL Server
+              Hojas de reclamación recibidas
             </p>
           </div>
 
@@ -1419,10 +1419,7 @@ export default function Reclamaciones({
                   marginTop: 12
                 }}
               >
-                El correlativo y la fecha se generan
-                automáticamente en SQL Server.
-                Este registro pertenece al prototipo
-                académico SIGET-VÍA.
+                El correlativo y la fecha se generan automáticamente al registrar.
               </p>
 
               <div className="dialog-actions">
@@ -1914,9 +1911,7 @@ export default function Reclamaciones({
             marginRight: 6
           }}
         />
-        Prototipo académico. El registro y la
-        respuesta se almacenan en SQL Server;
-        no se realizan notificaciones externas.
+        La respuesta queda registrada en la hoja de reclamación y el consumidor puede consultarla con su número y código.
       </p>
     </>
   );

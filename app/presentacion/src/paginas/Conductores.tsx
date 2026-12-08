@@ -491,8 +491,7 @@ export default function Conductores({
         <h1>Gestión de conductores</h1>
 
         <p>
-          RF9 · Registro, consulta, edición
-          y control de conductores
+          Conductores habilitados y vigencia de su licencia
         </p>
       </div>
 
@@ -500,7 +499,7 @@ export default function Conductores({
         <div className="section-heading">
           <div>
             <h2>
-              Registros · Gestión de conductores
+              Conductores registrados
             </h2>
 
             <p>

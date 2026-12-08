@@ -91,7 +91,7 @@ export async function registrarVenta(body, usuarioId) {
 
   // CU005 — 10c: si la simulación rechaza el pago, la venta no se registra.
   if (datos.resultadoSimulado === 'RECHAZADO') {
-    throw fallo('El pago simulado fue rechazado. La venta no se registró; ' +
+    throw fallo('El pago fue rechazado. La venta no se registró; ' +
       'puedes intentar con otro método de pago.', 402);
   }
 
@@ -145,7 +145,7 @@ export async function registrarVenta(body, usuarioId) {
       PagoID: pagoId,
       CodigoComprobante: codigoComprobante,
       Total: total,
-      mensaje: 'Venta, pago simulado y auditoría registrados correctamente.'
+      mensaje: 'Venta y pago registrados correctamente.'
     };
   });
 }
@@ -162,11 +162,11 @@ export async function anularVenta(idRaw, usuarioId) {
 
     const pagos = await repo.listarPagosBloqueados(tx, id);
     if (pagos.length !== 1) {
-      throw fallo('La venta debe tener exactamente un pago simulado para anularse.', 409);
+      throw fallo('La venta debe tener exactamente un pago registrado para anularse.', 409);
     }
     const pago = pagos[0];
     if (!pago.EsSimulado || pago.Estado !== 'REGISTRADO') {
-      throw fallo('El pago simulado de esta venta no tiene un estado válido.', 409);
+      throw fallo('El pago de esta venta no tiene un estado válido.', 409);
     }
 
     const totalVenta = Number(venta.Total);
@@ -195,8 +195,8 @@ export async function anularVenta(idRaw, usuarioId) {
       PagoID: pago.PagoID,
       Estado: 'ANULADA',
       EstadoPago: 'ANULADO',
-      mensaje: 'Venta y pago simulados anulados correctamente. ' +
-        'La auditoría fue registrada. Reserva y asientos sin cambios.'
+      mensaje: 'Venta y pago anulados correctamente. ' +
+        'La reserva y sus asientos no cambiaron.'
     };
   });
 }

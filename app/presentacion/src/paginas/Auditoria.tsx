@@ -916,7 +916,7 @@ function generarPDF(
     );
 
     doc.text(
-      'Fuente: SIGET_VIA_DB - SQL Server',
+      'Transportes Via S.A.C. - SIGET-VIA',
       ancho / 2,
       204,
       { align: 'center' }
@@ -1016,7 +1016,7 @@ export default function Auditoria({
         resumenAuditoria<Resumen>(token)
       ]);
 
-      setEventos(registros);
+      setEventos(Array.isArray(registros) ? registros : []);
       setResumen(indicadores);
 
       setFiltrosAplicados({
@@ -1057,9 +1057,15 @@ export default function Auditoria({
         ]) => {
           if (!activo) return;
 
-          setEventos(registros);
+          setEventos(Array.isArray(registros) ? registros : []);
           setResumen(indicadores);
-          setCatalogos(opciones);
+          // Si la respuesta llega incompleta, los filtros quedan vacíos
+          // en lugar de romper la pantalla.
+          setCatalogos({
+            acciones: Array.isArray(opciones?.acciones) ? opciones.acciones : [],
+            entidades: Array.isArray(opciones?.entidades) ? opciones.entidades : [],
+            usuarios: Array.isArray(opciones?.usuarios) ? opciones.usuarios : []
+          });
           setError('');
         }
       )
@@ -1240,7 +1246,7 @@ export default function Auditoria({
                   color: AZUL
                 }}
               >
-                {Number(item.valor)}
+                {Number.isFinite(Number(item.valor)) ? Number(item.valor) : 0}
               </strong>
             </div>
           </div>
@@ -1253,12 +1259,11 @@ export default function Auditoria({
         <div className="section-heading">
           <div>
             <h2>
-              Registros · Gestión de auditoría
+              Operaciones registradas
             </h2>
 
             <p>
-              Historial de operaciones almacenado
-              en SQL Server
+              Historial de operaciones realizadas en el sistema
             </p>
           </div>
 

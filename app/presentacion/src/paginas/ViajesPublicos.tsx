@@ -87,19 +87,23 @@ const filtrosVacios: Filtros = {
 // FUNCIONES AUXILIARES
 // =====================================================
 
-function fechaHora(valor: string): string {
-  if (!valor || valor.length < 16) {
-    return 'No disponible';
-  }
+function hora(valor: string): string {
+  return valor && valor.length >= 16 ? valor.slice(11, 16) : '--:--';
+}
 
-  const [anio, mes, dia] = valor
-    .slice(0, 10)
-    .split('-');
+function fechaCorta(valor: string): string {
+  if (!valor || valor.length < 10) return '';
+  const [anio, mes, dia] = valor.slice(0, 10).split('-');
+  return `${dia}/${mes}/${anio}`;
+}
 
-  return (
-    `${dia}/${mes}/${anio} · ` +
-    valor.slice(11, 16)
-  );
+// Duración estimada del viaje (las fechas llegan en hora local con sufijo Z).
+function duracion(salida: string, llegada: string): string {
+  const minutos = Math.round((Date.parse(llegada) - Date.parse(salida)) / 60000);
+  if (!Number.isFinite(minutos) || minutos <= 0) return '';
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
 }
 
 function moneda(valor: number): string {
@@ -691,96 +695,66 @@ export default function ViajesPublicos({
 
                     return (
                       <article
-                        className="via-publica-viaje"
+                        className="via-publica-viaje via-horario"
                         key={viaje.ViajeID}
                       >
 
-                        {/* ICONO DEL VIAJE */}
-
-                        <div className="via-publica-viaje-icono">
-                          <BusFront size={30} />
-                        </div>
-
-                        {/* DATOS DEL VIAJE */}
+                        {/* DATOS DEL VIAJE: horario como en un boleto */}
 
                         <div className="via-publica-viaje-datos">
 
-                          <span className="via-publica-servicio">
-                            <BadgeCheck size={15} />
-                            {servicio}
-                          </span>
+                          <div className="via-publica-viaje-cabecera">
+                            <span className="via-publica-servicio">
+                              <BadgeCheck size={15} />
+                              {servicio}
+                            </span>
 
-                          <h3>
-                            {viaje.Origen}
-                            <ArrowRight size={19} />
-                            {viaje.Destino}
+                            <span className="via-publica-bus">
+                              <BusFront size={15} />
+                              {viaje.Modelo || 'Bus asignado'}
+                            </span>
+                          </div>
+
+                          <h3 className="via-sr">
+                            {viaje.Origen} a {viaje.Destino}
                           </h3>
 
-                          {/* TERMINALES TERRESTRES */}
+                          <div className="via-trayecto">
+                            <div className="via-trayecto-punto">
+                              <strong>{hora(viaje.Salida)}</strong>
+                              <span className="via-trayecto-ciudad">{viaje.Origen}</span>
+                              <small title={viaje.DireccionOrigen || ''}>
+                                {viaje.TerminalOrigen || 'Terminal por confirmar'}
+                              </small>
+                              <small>{fechaCorta(viaje.Salida)}</small>
+                            </div>
 
-                          {(viaje.TerminalOrigen || viaje.TerminalDestino) && (
-                            <p className="via-publica-terminales">
-                              <MapPin size={14} />
-                              <span title={viaje.DireccionOrigen || ''}>
-                                Embarque: {viaje.TerminalOrigen || viaje.Origen}
-                              </span>
-                              <span title={viaje.DireccionDestino || ''}>
-                                Llegada: {viaje.TerminalDestino || viaje.Destino}
-                              </span>
-                            </p>
-                          )}
+                            <div className="via-trayecto-linea" aria-hidden="true">
+                              <span>{duracion(viaje.Salida, viaje.LlegadaEstimada)}</span>
+                            </div>
 
-                          {/* HORARIOS */}
-
-                          <div className="via-publica-meta">
-
-                            <span>
-                              <CalendarDays size={15} />
-                              Salida:
-                              {' '}
-                              {fechaHora(viaje.Salida)}
-                            </span>
-
-                            <span>
-                              <Clock3 size={15} />
-                              Llegada:
-                              {' '}
-                              {fechaHora(
-                                viaje.LlegadaEstimada
-                              )}
-                            </span>
-
+                            <div className="via-trayecto-punto via-trayecto-fin">
+                              <strong>{hora(viaje.LlegadaEstimada)}</strong>
+                              <span className="via-trayecto-ciudad">{viaje.Destino}</span>
+                              <small title={viaje.DireccionDestino || ''}>
+                                {viaje.TerminalDestino || 'Terminal por confirmar'}
+                              </small>
+                              <small>{fechaCorta(viaje.LlegadaEstimada)}</small>
+                            </div>
                           </div>
 
-                          {/* BUS Y DISPONIBILIDAD */}
-
-                          <div className="via-publica-meta">
-
-                            <span>
-                              <BusFront size={15} />
-
-                              {viaje.Modelo || 'Bus asignado'}
-
-                              {viaje.Placa
-                                ? ` (${viaje.Placa})`
-                                : ''}
-                            </span>
-
-                            <span
-                              className={
-                                hayDisponibles
-                                  ? 'via-publica-disponible'
-                                  : 'via-publica-agotado'
-                              }
-                            >
-                              <Armchair size={15} />
-
-                              {hayDisponibles
-                                ? `${disponibles} asientos disponibles`
-                                : 'Sin asientos disponibles'}
-                            </span>
-
-                          </div>
+                          <p
+                            className={
+                              hayDisponibles
+                                ? 'via-publica-disponible'
+                                : 'via-publica-agotado'
+                            }
+                          >
+                            <Armchair size={15} />
+                            {hayDisponibles
+                              ? `${disponibles} asientos disponibles`
+                              : 'Sin asientos disponibles'}
+                          </p>
 
                         </div>
 
@@ -797,7 +771,7 @@ export default function ViajesPublicos({
                           </strong>
 
                           <span>
-                            Por asiento · Viaje #{viaje.ViajeID}
+                            Por asiento
                           </span>
 
                           {hayDisponibles ? (
@@ -966,9 +940,7 @@ export default function ViajesPublicos({
           />
 
           <p>
-            Portal académico SIGET-VÍA ·
-            Sistema de gestión de transporte
-            interprovincial.
+            Transportes Vía S.A.C. · Transporte interprovincial de pasajeros.
           </p>
 
         </div>

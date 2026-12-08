@@ -211,6 +211,38 @@ const itemsCliente = [
   ['/', 'Página pública', BusFront]
 ] as const;
 
+// Agrupación del menú del personal por área de trabajo.
+const GRUPO_DE: Record<string, string> = {
+  '/panel': 'General',
+  '/rutas': 'Operación',
+  '/terminales': 'Operación',
+  '/viajes': 'Operación',
+  '/buses': 'Operación',
+  '/conductores': 'Operación',
+  '/manifiestos': 'Operación',
+  '/reservas': 'Comercial',
+  '/ventas': 'Comercial',
+  '/pagos': 'Comercial',
+  '/pasajeros': 'Comercial',
+  '/reclamaciones': 'Atención al cliente',
+  '/politicas': 'Atención al cliente',
+  '/usuarios': 'Administración',
+  '/auditoria': 'Administración',
+  '/reportes': 'Administración'
+};
+
+const ORDEN_GRUPOS = [
+  'General',
+  'Operación',
+  'Comercial',
+  'Atención al cliente',
+  'Administración'
+];
+
+function iniciales(usuario: User): string {
+  return `${usuario.Nombres?.[0] ?? ''}${usuario.Apellidos?.[0] ?? ''}`.toUpperCase();
+}
+
 // =====================================================
 // INICIO DE SESIÓN
 // =====================================================
@@ -266,36 +298,26 @@ function Login({
     <div className="login">
 
       <section className="login-brand">
-        <h1>SIGET-VÍA</h1>
+        <img
+          className="login-logo"
+          src="/via-sac-logo.png"
+          alt="Transportes Vía S.A.C."
+        />
 
-        <p>
-          Sistema Informático Integrado
-          <br />
-          de Gestión de Transporte
-          <br />
-          Interprovincial
-        </p>
+        <div style={{ display: 'grid', gap: 14 }}>
+          <h1>SIGET-VÍA</h1>
 
-        <strong>
-          Transportes Vía S.A.C.
-        </strong>
-
-        <div style={{ marginTop: 28 }}>
-          <Link
-            to="/"
-            style={{
-              color: '#ffffff',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              fontWeight: 700,
-              textDecoration: 'none'
-            }}
-          >
-            <ArrowLeft size={17} />
-            Volver a la página pública
-          </Link>
+          <p>
+            Sistema de gestión de transporte interprovincial de
+            <strong> Transportes Vía S.A.C.</strong>: rutas, viajes,
+            reservas, ventas y atención al pasajero en un solo lugar.
+          </p>
         </div>
+
+        <Link to="/">
+          <ArrowLeft size={17} />
+          Volver a la página pública
+        </Link>
       </section>
 
       <main className="login-main">
@@ -399,8 +421,8 @@ function Login({
                 justifyContent: 'center',
                 gap: 9,
                 width: '100%',
-                background: '#ee8b2f',
-                color: '#fff',
+                background: 'var(--senal)',
+                color: 'var(--noche)',
                 padding: '12px 14px',
                 borderRadius: 8,
                 fontWeight: 700,
@@ -441,15 +463,10 @@ function Login({
               textDecoration: 'none'
             }}
           >
-            Libro de Reclamaciones
-            {' — '}
-            Registrar o consultar
+            Libro de Reclamaciones: registrar o consultar
           </Link>
 
-          <small>
-            El perfil se determina según
-            el rol registrado en SQL Server.
-          </small>
+          
 
         </form>
 
@@ -477,6 +494,14 @@ function Dashboard({
 // INICIO DEL PERSONAL DE VENTAS Y DEL OPERADOR
 // =====================================================
 
+const DESCRIPCION_MODULO: Record<string, string> = {
+  '/reservas': 'Separa asientos para los pasajeros en un viaje.',
+  '/ventas': 'Cobra una reserva y emite la constancia de venta.',
+  '/pagos': 'Consulta los pagos registrados y su estado.',
+  '/manifiestos': 'Lista de pasajeros de cada viaje para el embarque.',
+  '/politicas': 'Condiciones que el pasajero acepta al reservar.'
+};
+
 function InicioPersonal({ usuario }: { usuario: User }) {
   const accesos = items.filter(
     ([path]) =>
@@ -489,7 +514,8 @@ function InicioPersonal({ usuario }: { usuario: User }) {
         <h1>Hola, {usuario.Nombres}</h1>
 
         <p>
-          Bienvenido a SIGET-VÍA · {nombrePerfil(usuario.Rol)}
+          Estos son los módulos disponibles para tu perfil de{' '}
+          {nombrePerfil(usuario.Rol).toLowerCase()}.
         </p>
       </div>
 
@@ -497,22 +523,12 @@ function InicioPersonal({ usuario }: { usuario: User }) {
         {accesos.map(([path, label, Icon]) => (
           <Link key={path} to={path} className="inicio-acceso">
             <Icon size={22} />
-            <span>{label}</span>
+            <span>
+              {label}
+              {DESCRIPCION_MODULO[path] && <small>{DESCRIPCION_MODULO[path]}</small>}
+            </span>
           </Link>
         ))}
-      </div>
-
-      <div className="dashboard-note">
-        <CheckCircle2 size={22} />
-
-        <div>
-          <b>Sistema conectado</b>
-
-          <p>
-            Selecciona uno de los módulos
-            autorizados para tu perfil.
-          </p>
-        </div>
       </div>
     </>
   );
@@ -776,8 +792,7 @@ function Usuarios({
         <h1>Gestión de usuarios</h1>
 
         <p>
-          RF2 · Registro, consulta, edición
-          y control de estados
+          Cuentas del personal y de clientes, con su perfil de acceso
         </p>
       </div>
 
@@ -786,7 +801,7 @@ function Usuarios({
         <div className="section-heading">
           <div>
             <h2>
-              Registros · Gestión de usuarios
+              Usuarios registrados
             </h2>
 
             <p>
@@ -1198,6 +1213,21 @@ function PanelLayout({
         ([path]) => path !== '/' && puedeAcceder(user.Rol, path)
       );
 
+  const location = useLocation();
+  const actual = [...enlaces]
+    .sort((a, b) => b[0].length - a[0].length)
+    .find(([path]) => location.pathname === path || location.pathname.startsWith(`${path}/`));
+  const grupoActual = actual && !cliente && GRUPO_DE[actual[0]] !== 'General' ? GRUPO_DE[actual[0]] : null;
+
+  const grupos = cliente
+    ? [{ nombre: '', enlaces }]
+    : ORDEN_GRUPOS
+        .map(nombre => ({
+          nombre,
+          enlaces: enlaces.filter(([path]) => (GRUPO_DE[path] ?? 'General') === nombre)
+        }))
+        .filter(g => g.enlaces.length > 0);
+
   return (
     <div className="app">
 
@@ -1205,66 +1235,43 @@ function PanelLayout({
 
       <aside>
         <div className="logo">
-          <h2>SIGET-VÍA</h2>
+          <img src="/via-sac-logo.png" alt="" />
 
-          <small>
-            {cliente
-              ? 'PORTAL DEL CLIENTE'
-              : 'TRANSPORTES VÍA S.A.C.'}
-          </small>
+          <div>
+            <h2>SIGET-VÍA</h2>
+            <small>
+              {cliente ? 'Portal del cliente' : 'Transportes Vía S.A.C.'}
+            </small>
+          </div>
         </div>
 
-        <nav>
-          {enlaces.map(
-            ([path, label, Icon]) => (
-              <NavLink
-                key={path}
-                to={path}
-                end={
-                  path === '/panel' ||
-                  path === '/cliente'
-                }
-                className={({ isActive }) =>
-                  isActive ? 'selected' : ''
-                }
-              >
-                <Icon size={17} />
-                {label}
-              </NavLink>
-            )
-          )}
+        <nav aria-label="Menú principal">
+          {grupos.map(grupo => (
+            <div key={grupo.nombre || 'cliente'} style={{ display: 'contents' }}>
+              {grupo.nombre && grupo.nombre !== 'General' && grupos.length > 1 && (
+                <div className="nav-grupo">{grupo.nombre}</div>
+              )}
 
-          {/* ACCESO AL PORTAL PÚBLICO */}
-
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              isActive ? 'selected' : ''
-            }
-          >
-            <House size={17} />
-            Página pública
-          </NavLink>
+              {grupo.enlaces.map(([path, label, Icon]) => (
+                <NavLink
+                  key={path}
+                  to={path}
+                  end={path === '/panel' || path === '/cliente'}
+                  className={({ isActive }) => (isActive ? 'selected' : '')}
+                >
+                  <Icon size={17} />
+                  {label}
+                </NavLink>
+              ))}
+            </div>
+          ))}
         </nav>
 
         <div className="side-bottom">
-          <span>
-            {user.Nombres}{' '}
-            {user.Apellidos}
-
-            <small>
-              {user.Rol}
-            </small>
-          </span>
-
-          <button
-            type="button"
-            onClick={onLogout}
-          >
-            <LogOut size={16} />
-            Cerrar sesión
-          </button>
+          <Link to="/">
+            <House size={17} />
+            Ir a la página pública
+          </Link>
         </div>
       </aside>
 
@@ -1272,9 +1279,30 @@ function PanelLayout({
 
       <main className="workspace">
         <header>
-          {cliente
-            ? 'SIGET-VÍA / Portal del cliente'
-            : 'SIGET-VÍA / Sistema integrado de gestión'}
+          <div className="barra-ubicacion">
+            {grupoActual && <>{grupoActual} › </>}
+            <strong>{actual ? actual[1] : cliente ? 'Portal del cliente' : 'Panel de gestión'}</strong>
+          </div>
+
+          <div className="barra-usuario">
+            <span className="barra-avatar" aria-hidden="true">
+              {iniciales(user)}
+            </span>
+
+            <span className="barra-nombre">
+              {user.Nombres} {user.Apellidos}
+              <small>{nombrePerfil(user.Rol)}</small>
+            </span>
+
+            <button
+              type="button"
+              className="barra-salir"
+              onClick={onLogout}
+            >
+              <LogOut size={16} />
+              Salir
+            </button>
+          </div>
         </header>
 
         <div className="content">
