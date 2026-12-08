@@ -1,3 +1,4 @@
+
 // =====================================================
 // SIGET-VÍA — CAPA DE ACCESO A DATOS — Administrador inicial
 // Uso: npm run seed   (lee ADMIN_EMAIL y ADMIN_PASSWORD de config/.env)

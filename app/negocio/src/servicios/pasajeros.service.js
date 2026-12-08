@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import * as repo from 'siget-via-datos/repositorios/pasajeros.repository.js';
+import { consultarDni } from 'siget-via-datos/externos/apiinti.client.js';
 
 function limpiarTexto(valor) {
   return valor.trim().replace(/\s+/g, ' ');
@@ -297,82 +298,13 @@ function obtenerId(valor) {
 }
 
 async function consultarApiInti(dni) {
-  const apiKey = process.env.APIINTI_API_KEY;
+  // La consulta al servicio externo vive en la capa de datos (datos/externos).
+  const persona = await consultarDni(dni);
 
-  if (!apiKey) {
-    throw errorHttp(
-      'No se configuró APIINTI_API_KEY en el backend.',
-      503
-    );
-  }
-
-  let respuesta;
-
-  try {
-    respuesta = await fetch(
-      `https://app.apiinti.dev/api/v1/dni/${dni}`,
-      {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          Accept: 'application/json'
-        },
-        signal: AbortSignal.timeout(10000)
-      }
-    );
-  } catch {
-    throw errorHttp(
-      'No se pudo conectar con ApiInti.',
-      502
-    );
-  }
-
-  if (
-    respuesta.status === 401 ||
-    respuesta.status === 403
-  ) {
-    throw errorHttp(
-      'La API Key de ApiInti fue rechazada.',
-      502
-    );
-  }
-
-  if (respuesta.status === 429) {
-    throw errorHttp(
-      'Se alcanzó el límite de consultas de ApiInti.',
-      429
-    );
-  }
-
-  if (respuesta.status === 404) {
+  if (!persona) {
     throw errorHttp(
       'No se encontraron datos para el DNI consultado.',
       404
-    );
-  }
-
-  if (!respuesta.ok) {
-    throw errorHttp(
-      'ApiInti no pudo completar la consulta.',
-      502
-    );
-  }
-
-  const resultado = await respuesta
-    .json()
-    .catch(() => null);
-
-  const persona = resultado?.data;
-
-  if (
-    resultado?.success === false ||
-    !persona ||
-    typeof persona.nombres !== 'string' ||
-    typeof persona.apellidoPaterno !== 'string'
-  ) {
-    throw errorHttp(
-      'La API no devolvió datos válidos del DNI.',
-      502
     );
   }
 

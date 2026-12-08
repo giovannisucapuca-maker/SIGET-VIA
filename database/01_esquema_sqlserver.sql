@@ -370,7 +370,7 @@ GO
 -- Solo un asiento activo por viaje (SQL Server: índice único filtrado).
 -- El campo AsientoActivoID del modelo fuente se preserva para compatibilidad.
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name=N'UX_reservaasiento_Viaje_Asiento_Activo' AND object_id=OBJECT_ID(N'dbo.reservaasiento'))
-CREATE UNIQUE INDEX [UX_reservaasiento_Viaje_Asiento_Activo] ON dbo.[reservaasiento]([ViajeID],[AsientoID]) WHERE [Estado] = N'ACTIVA';
+CREATE UNIQUE INDEX [UX_reservaasiento_Viaje_Asiento_Activo] ON dbo.[reservaasiento]([ViajeID],[AsientoID]) WHERE [Estado] = 'ACTIVA';
 GO
 INSERT INTO dbo.rol (Nombre,Descripcion)
 SELECT v.Nombre,v.Descripcion FROM (VALUES

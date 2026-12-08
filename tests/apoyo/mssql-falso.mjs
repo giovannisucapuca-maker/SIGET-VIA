@@ -28,6 +28,7 @@ class ConnectionPool {
   constructor() {}
   async connect() { return this; }
   request() { return new Request(null); }
+  async close() {}
 }
 Object.assign(sql, { Request, Transaction, ConnectionPool });
 export default sql;

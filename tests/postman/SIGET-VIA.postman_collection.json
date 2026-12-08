@@ -1849,6 +1849,278 @@
           }
         }
       ]
+    },
+    {
+      "name": "07 Consulta de DNI — servicio externo APIINTI (RF15, RF4)",
+      "description": "Integración con el servicio externo APIINTI (app.apiinti.dev) para autocompletar nombres y apellidos a partir del DNI. La clave APIINTI_API_KEY vive solo en el servidor (config/.env). Requiere la variable dniPrueba con un DNI real cuyo titular autorice la consulta (por ejemplo, el propio).",
+      "item": [
+        {
+          "name": "PI-46 Personal consulta un DNI ya registrado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Lo encuentra en la base de datos propia, sin llamar al servicio externo', () => { pm.expect(b.fuente).to.eql('SQL_SERVER'); pm.expect(b.registrado).to.eql(true); });",
+                  "pm.test('Devuelve los datos del pasajero (script 04)', () => pm.expect(b.numeroDocumento).to.eql('72451836'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pasajeros/dni/72451836",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pasajeros",
+                "dni",
+                "72451836"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-47 Personal consulta un DNI no registrado (APIINTI)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const dni = pm.environment.get('dniPrueba') || '';",
+                  "pm.test('Variable dniPrueba configurada con un DNI real de 8 dígitos', () => pm.expect(dni, 'Escriba su DNI en la variable dniPrueba del entorno').to.match(/^\\d{8}$/));",
+                  "",
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Los datos vienen del servicio externo APIINTI', () => pm.expect(b.fuente, 'Si dice SQL_SERVER, ese DNI ya está registrado como pasajero').to.eql('APIINTI'));",
+                  "pm.test('Devuelve nombres y apellidos', () => { pm.expect(b.nombres).to.be.a('string').and.not.empty; pm.expect(b.apellidos).to.be.a('string').and.not.empty; });",
+                  "pm.test('No queda registrado automáticamente', () => pm.expect(b.registrado).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pasajeros/dni/{{dniPrueba}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pasajeros",
+                "dni",
+                "{{dniPrueba}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-48 Personal consulta un DNI con formato inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pasajeros/dni/1234",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pasajeros",
+                "dni",
+                "1234"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-49 Cliente consulta sin declarar autorización del titular",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Debes confirmar que cuentas con autorización del titular del documento.', () => pm.expect(pm.response.json().error).to.eql(\"Debes confirmar que cuentas con autorización del titular del documento.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cliente/consulta-dni/{{dniPrueba}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cliente",
+                "consulta-dni",
+                "{{dniPrueba}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-50 Cliente consulta con autorización del titular (APIINTI)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const dni = pm.environment.get('dniPrueba') || '';",
+                  "pm.test('Variable dniPrueba configurada con un DNI real de 8 dígitos', () => pm.expect(dni, 'Escriba su DNI en la variable dniPrueba del entorno').to.match(/^\\d{8}$/));",
+                  "",
+                  "pm.test('Código 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Persona encontrada en APIINTI', () => { pm.expect(b.encontrado).to.eql(true); pm.expect(b.fuente).to.eql('APIINTI'); });",
+                  "pm.test('Nombres y apellidos con formato válido', () => { pm.expect(b.nombres).to.match(/^[\\p{L} .'-]+$/u); pm.expect(b.apellidos).to.match(/^[\\p{L} .'-]+$/u); });",
+                  "pm.test('La respuesta no se guarda en caché', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Consulta-Autorizada",
+                "value": "si"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cliente/consulta-dni/{{dniPrueba}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cliente",
+                "consulta-dni",
+                "{{dniPrueba}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-51 Administrador intenta usar la consulta de clientes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+                  "pm.test('Mensaje: Solo los clientes activos pueden utilizar esta consulta.', () => pm.expect(pm.response.json().error).to.eql(\"Solo los clientes activos pueden utilizar esta consulta.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Consulta-Autorizada",
+                "value": "si"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cliente/consulta-dni/{{dniPrueba}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cliente",
+                "consulta-dni",
+                "{{dniPrueba}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PI-52 Cliente intenta usar la consulta del personal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Responde un mensaje de error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pasajeros/dni/{{dniPrueba}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pasajeros",
+                "dni",
+                "{{dniPrueba}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

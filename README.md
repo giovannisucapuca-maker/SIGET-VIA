@@ -238,6 +238,8 @@ Durante el desarrollo se incorporaron estructuras y funcionalidades adicionales.
 
 | Archivo | Uso |
 |---|---|
+| `database/00_siget_via_completo_sqlserver.sql` | **Base completa en un solo script** (21 tablas, claves, índices, códigos automáticos y datos base). Para una base nueva: reemplaza a 01 + 03. |
+| `database/mysql/SIGET_VIA_modelo_fisico_MySQL.sql` | La misma estructura en MySQL 8, para obtener el diagrama del modelo físico en MySQL Workbench. |
 | `database/01_esquema_sqlserver.sql` | Esquema base: el modelo físico del informe. Solo para una base nueva. |
 | `database/03_sincronizar_con_el_sistema.sql` | Agrega todo lo que el sistema necesita y no está en el modelo base: tipos de servicio, terminales, vencimiento de licencia, consulta privada de reclamaciones, constancia de políticas aceptadas, códigos automáticos (RSV-, REC-, B001-) y las 5 políticas obligatorias. Se puede ejecutar varias veces y termina con una tabla de verificación. |
 | `database/02_actualizacion_sqlserver.sql` | Versión anterior; su contenido ya está en el 03. |
@@ -289,6 +291,8 @@ SIGET-VIA/
 │   ├── .env.example               variables de entorno de las tres capas
 │   └── entorno.js                 carga config/.env
 ├── database/                      ← SCRIPTS SQL
+│   ├── 00_siget_via_completo_sqlserver.sql   base completa (nueva instalación)
+│   ├── mysql/SIGET_VIA_modelo_fisico_MySQL.sql   modelo físico para Workbench
 │   ├── 01_esquema_sqlserver.sql   esquema base de SIGET_VIA_DB
 │   └── 03_sincronizar_con_el_sistema.sql   completa la base para el sistema
 ├── tests/                         ← PRUEBAS
@@ -301,7 +305,7 @@ SIGET-VIA/
 │   │   ├── esperado/api.json      respuestas esperadas
 │   │   └── bd/bd-real.test.mjs    capa de datos contra SQL Server real
 │   ├── postman/                   pruebas de integración de la API con Postman
-│   │   ├── SIGET-VIA.postman_collection.json   45 peticiones, 220 comprobaciones
+│   │   ├── SIGET-VIA.postman_collection.json   52 peticiones, 257 comprobaciones
 │   │   ├── SIGET-VIA-local.postman_environment.json
 │   │   └── LEEME.md               cómo importarla y ejecutarla
 │   ├── ui/                        pruebas de interfaz de usuario (Playwright)
