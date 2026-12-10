@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import {
   Link,
+  useNavigate,
   useParams
 } from 'react-router-dom';
 import './AsientosPublicos.css';
@@ -356,6 +357,7 @@ const estiloConsulta: CSSProperties = {
 // COMPONENTE PRINCIPAL
 // =====================================================
 export default function AsientosPublicos() {
+  const navigate = useNavigate();
   const { viajeId } = useParams();
   // ===================================================
   // ESTADOS DE VIAJE Y ASIENTOS
@@ -821,6 +823,14 @@ export default function AsientosPublicos() {
       return;
     }
     if (
+      usuario.Rol === 'ADMINISTRADOR' ||
+      usuario.Rol === 'VENTAS'
+    ) {
+      // El personal registra las reservas desde su panel
+      navigate('/reservas');
+      return;
+    }
+    if (
       usuario.Rol !== 'CLIENTE' ||
       usuario.Estado !== 'ACTIVO'
     ) {
@@ -829,6 +839,7 @@ export default function AsientosPublicos() {
         'debes iniciar sesión con una cuenta ' +
         'de cliente activa.'
       );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     setValidandoContinuacion(true);
@@ -1408,7 +1419,7 @@ export default function AsientosPublicos() {
                   {datos.viaje.Destino}
                 </h2>
                 {(datos.viaje.TerminalOrigen || datos.viaje.TerminalDestino) && (
-                  <p style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', margin: '4px 0 8px', fontSize: 13, color: '#4b5d70' }}>
+                  <p style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', margin: '4px 0 8px', fontSize: 13, color: 'rgba(255, 255, 255, 0.88)' }}>
                     <span>
                       <MapPin size={14} style={{ verticalAlign: 'middle' }} />{' '}
                       Embarque: <strong>{datos.viaje.TerminalOrigen || datos.viaje.Origen}</strong>
@@ -1725,7 +1736,9 @@ export default function AsientosPublicos() {
                   <p className="siget-resumen-aviso">
                     {usuario?.Rol === 'CLIENTE'
                       ? 'Tu sesión de cliente está activa.'
-                      : 'Para reservar debes iniciar sesión con una cuenta de cliente.'}
+                      : usuario?.Rol === 'ADMINISTRADOR' || usuario?.Rol === 'VENTAS'
+                        ? 'Tienes abierta una sesión del personal: el botón te lleva al módulo Reservas del panel.'
+                        : 'Para reservar debes iniciar sesión con una cuenta de cliente.'}
                   </p>
                   <div className="siget-seguridad">
                     <ShieldCheck size={19} />

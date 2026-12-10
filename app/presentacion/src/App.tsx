@@ -19,6 +19,8 @@ import {
 
 import {
   LayoutDashboard,
+  Menu as IconoMenu,
+  X as IconoCerrar,
   Users,
   UserRound,
   Map,
@@ -1214,6 +1216,9 @@ function PanelLayout({
       );
 
   const location = useLocation();
+  // En pantallas angostas el menú se despliega con un botón
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  useEffect(() => { setMenuAbierto(false); }, [location.pathname]);
   const actual = [...enlaces]
     .sort((a, b) => b[0].length - a[0].length)
     .find(([path]) => location.pathname === path || location.pathname.startsWith(`${path}/`));
@@ -1233,7 +1238,7 @@ function PanelLayout({
 
       {/* MENÚ LATERAL */}
 
-      <aside>
+      <aside className={menuAbierto ? 'menu-abierto' : ''}>
         <div className="logo">
           <img src="/via-sac-logo.png" alt="" />
 
@@ -1243,9 +1248,20 @@ function PanelLayout({
               {cliente ? 'Portal del cliente' : 'Transportes Vía S.A.C.'}
             </small>
           </div>
+
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-expanded={menuAbierto}
+            aria-controls="menu-principal"
+            onClick={() => setMenuAbierto(abierto => !abierto)}
+          >
+            {menuAbierto ? <IconoCerrar size={20} /> : <IconoMenu size={20} />}
+            {menuAbierto ? 'Cerrar' : 'Menú'}
+          </button>
         </div>
 
-        <nav aria-label="Menú principal">
+        <nav id="menu-principal" aria-label="Menú principal">
           {grupos.map(grupo => (
             <div key={grupo.nombre || 'cliente'} style={{ display: 'contents' }}>
               {grupo.nombre && grupo.nombre !== 'General' && grupos.length > 1 && (
